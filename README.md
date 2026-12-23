@@ -3,6 +3,9 @@
 В этой папке — пропатченая прошивка MeshCore с добавленной поддержкой LR1121 для платы
 XiaoWa / FakeTec (nRF52840 ProMicro DIY, распиновка как в faketec).
 
+<img width="480" height="640" alt="306308" src="https://github.com/user-attachments/assets/3fd93034-1597-4c99-82bb-dac460626433" />
+
+
 ## Что сделано
 
 В MeshCore **уже есть** драйвер `CustomLR1121` (`src/helpers/radiolib/CustomLR1121.*`),
