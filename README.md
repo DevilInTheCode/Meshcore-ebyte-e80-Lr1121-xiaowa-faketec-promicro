@@ -1,6 +1,6 @@
 # MeshCore + Ebyte E80 (LR1121) для XiaoWa / FakeTec ProMicro
 
-В этой папке — пропаиченая прошивка MeshCore с добавленной поддержкой LR1121 для платы
+В этой папке — пропатченая прошивка MeshCore с добавленной поддержкой LR1121 для платы
 XiaoWa / FakeTec (nRF52840 ProMicro DIY, распиновка как в faketec).
 
 ## Что сделано
