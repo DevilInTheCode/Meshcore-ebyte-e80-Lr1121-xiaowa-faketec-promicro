@@ -21,6 +21,9 @@ XiaoWa / FakeTec (nRF52840 ProMicro DIY, распиновка как в faketec)
    - `ProMicro_E80_companion_radio_ble` — **BLE companion (нужное)**
    - `ProMicro_E80_companion_radio_usb` — USB companion
 
+USB и отладка
+USB companion (ProMicro_E80_companion_radio_usb) использует USB CDC для бинарного протокола, поэтому отладочный вывод в этой сборке специально отключён. Для проверки радио сделана отдельная сборка ProMicro_E80_companion_radio_ble_debug: companion-протокол в ней идёт по BLE, а USB Serial на 115200 отдаёт MESH_DEBUG/MESH_PACKET_LOGGING. Вторая отладочная сборка — ProMicro_E80_companion_radio_usb_debug: USB остаётся companion-портом, а логи идут в UART1 (P0.06 TX / P0.08 RX, 115200), GPS в ней отключён. 
+
 ## Распиновка (как в fakeTec / ProMicro DIY, не «XiaoWa E80» из ТЗ)
 
 Берётся из `variants/promicro/variant.h` и совпадает с Meshtastic
