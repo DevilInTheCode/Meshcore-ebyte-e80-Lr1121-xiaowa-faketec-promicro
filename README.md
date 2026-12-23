@@ -1,6 +1,6 @@
 # MeshCore + Ebyte E80 (LR1121) для XiaoWa / FakeTec ProMicro
 
-В этой папке — исходники MeshCore с добавленной поддержкой LR1121 для платы
+В этой папке — пропаиченая прошивка MeshCore с добавленной поддержкой LR1121 для платы
 XiaoWa / FakeTec (nRF52840 ProMicro DIY, распиновка как в faketec).
 
 ## Что сделано
@@ -60,24 +60,6 @@ reference):
 DIO7 на E80 не подключён, поэтому встроенные GNSS/WiFi-сканирование LR1121
 не используются (внешний NMEA-GPS на этих платах можно подключить отдельно).
 
-## Сборка
-
-Нужен PlatformIO. На этой Android-машине сборка запускается так:
-
-```bash
-cd /storage/emulated/0/Download/Lora/MeshCore
-export PLATFORMIO_SYSTEM_TYPE=linux_aarch64   # Android + aarch64
-pio run -e ProMicro_E80_companion_radio_ble
-pio run -e ProMicro_E80_companion_radio_ble -t create_uf2
-```
-
-(Скрипт `build.sh` в корне папки делает это за вас.)
-
-Готовый файл после сборки (цель `create_uf2`):
-
-```
-.pio/build/ProMicro_E80_companion_radio_ble/firmware.uf2
-```
 
 Уже собранные файлы лежат рядом с этой инструкцией:
 
@@ -90,23 +72,16 @@ pio run -e ProMicro_E80_companion_radio_ble -t create_uf2
    на компьютере (Web Serial на Android-браузере обычно недоступен).
 2. Выбрать загрузку **своей/кастомной прошивки** (Custom firmware).
 3. Указать `ProMicro_E80_companion_radio_ble.zip`.
-4. Перевести плату в DFU (дважды замкнуть RST и GND).
+4. Перевести плату в DFU.
 5. Разрешить браузеру доступ к последовательному порту и прошить.
 6. После прошивки плата перезагрузится; подключиться по BLE как описано ниже.
 
 ZIP имеет стандартный формат Nordic DFU (`manifest.json`, `firmware.bin`,
 `firmware.dat`) и совместим с nRF52-прошивальщиком MeshCore.
 
-## Прошивка
+## После прошивки
 
-1. Заряженный Li-Ion аккумулятор 3.7–4.2 В подключить к B+/B− (на плате
-   стоит TLV840, он сбрасывает MCU при просадке от USB).
-2. Дважды замкнуть RST и GND — плата войдёт в DFU (диск `NICENANO`).
-3. При переходе с Meshtastic желательно сначала прошить `erase.uf2` (у вас есть).
-4. Снова войти в DFU и скопировать `ProMicro_E80_companion_radio_ble.uf2`.
-5. Serial 115200: если `ERR_CHIP_NOT_FOUND (-2)` / `ERR_SPI_CMD_FAILED (-707)`
-   нет — радио инициализировано.
-6. В приложении MeshCore (Android, геолокация включена) подключиться по BLE.
+В приложении MeshCore (Android, геолокация включена) подключиться по BLE.
    Если OLED не подключён — PIN `123456`. Если OLED найден, MeshCore
    генерирует случайный PIN и показывает его на экране при загрузке.
 
@@ -117,5 +92,3 @@ ZIP имеет стандартный формат Nordic DFU (`manifest.json`, 
 - DIO7 не подключён → нет GNSS и WiFi-сканирования на этом модуле.
 - RF-таблица проверена в Meshtastic на E80; при замене модуля (не E80) её
   нужно менять.
-- Проверьте, что в `platformio.ini` RadioLib `7.8.1` содержит `LR1121`;
-  в текущем дереве содержит.
