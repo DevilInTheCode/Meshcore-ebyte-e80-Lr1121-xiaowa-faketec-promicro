@@ -69,8 +69,80 @@ DIO7 на E80 не подключён, поэтому встроенные GNSS/
 
 Уже собранные файлы лежат рядом с этой инструкцией:
 
-- `ProMicro_E80_companion_radio_ble.uf2` — для копирования в DFU-диск `NICENANO`;
-- `ProMicro_E80_companion_radio_ble.zip` — для кастомной прошивки через веб.
+## Файлы
+
+| Файл | Назначение |
+|---|---|
+| `ProMicro_E80_companion_radio_usb.zip` | Обычная **USB companion** прошивка, для веб-флешера (nRF52 DFU) |
+| `ProMicro_E80_companion_radio_usb.uf2` | То же, для копирования в DFU-диск `NICENANO` |
+| `ProMicro_E80_companion_radio_ble.zip` | Обычная **BLE companion** прошивка, для веб-флешера |
+| `ProMicro_E80_companion_radio_ble.uf2` | То же, для копирования в DFU-диск `NICENANO` |
+| `ProMicro_E80_companion_radio_ble_debug.zip` | **Отладочная** прошивка: companion по BLE, логи по USB Serial |
+| `ProMicro_E80_companion_radio_ble_debug.uf2` | То же, для DFU-диска |
+| `ProMicro_E80_companion_radio_usb_debug.zip` | **Отладочная** USB companion: companion по USB, логи по UART1 |
+| `ProMicro_E80_companion_radio_usb_debug.uf2` | То же, для DFU-диска |
+| `SHA256SUMS.txt` | Контрольные суммы |
+
+ZIP внутри содержит `manifest.json`, `firmware.bin`, `firmware.dat` — это
+обычный Nordic DFU-пакет для nRF52, его принимает кастомная прошивка
+MeshCore через https://meshcore.io/flasher (Chrome/Edge на компьютере).
+
+## Обычная USB companion
+
+Прошивка `ProMicro_E80_companion_radio_usb`:
+
+- companion-протокол идёт через USB CDC (`Serial`);
+- BLE в этой сборке не используется;
+- **отладочные логи в ней выключены намеренно**: USB-порт занят бинарным
+  протоколом, и вывод `MESH_DEBUG`/`MESH_PACKET_LOGGING` сломал бы его.
+- В приложении MeshCore выбирайте подключение по USB (USB serial), а не BLE.
+
+После прошивки откройте приложение, разрешите доступ к USB-порту и
+подключитесь к узлу. Если порт не открывается, проверьте, что кабель
+передаёт данные (не «только зарядка»), и закройте последовательные
+терминалы, которые могут держать порт.
+
+## Обычная BLE companion
+
+`ProMicro_E80_companion_radio_ble` — штатная BLE companion-прошивка, без
+отладочного вывода. Используйте её, когда нужен обычный BLE companion, а не
+диагностика. Для снятия логов берите `..._ble_debug` (логи по USB Serial) или
+`..._usb_debug` (логи по UART1).
+
+PIN: если OLED не подключён — `123456`. Если OLED найден — MeshCore
+генерирует случайный PIN и показывает его на экране при загрузке.
+
+## Отладочная USB companion (логи по UART1)
+
+`ProMicro_E80_companion_radio_usb_debug` сохраняет companion-протокол на USB
+CDC, а отладочный вывод отправляет на **UART1 (Serial1)**. Это прямой вариант
+«USB-прошивка + дебаг», если у вас есть USB-UART адаптер:
+
+- USB-порт платы — для приложения MeshCore (USB companion);
+- UART1: **TX = P0.06**, **RX = P0.08**, 115200 8N1, 3.3 В;
+- минимально для логов: `TX (P0.06) -> RX адаптера`, `GND -> GND`;
+- GPS в этой сборке отключён, потому что штатный вариант использует Serial1
+  для NMEA. Не включайте одновременно GPS и этот отладочный вывод.
+- в лог идут `MESH_DEBUG`, `MESH_PACKET_LOGGING` и `RADIOLIB_DEBUG_BASIC`;
+- USB-порт остаётся рабочим companion-портом.
+
+Подключение UART-адаптера — только 3.3 В (не 5 В). Если нужен только приём
+логов, достаточно линии TX платы и общего GND.
+
+## Отладочная BLE companion (логи по USB Serial)
+
+`ProMicro_E80_companion_radio_ble_debug` сделана отдельно, потому что один
+и тот же USB-порт нельзя одновременно использовать и для companion-протокола,
+и для текстовых логов. В ней:
+
+- companion-протокол — по **BLE** (как в обычной BLE-прошивке);
+- **USB Serial** свободен и отдаёт отладочный вывод на **115200 8N1**;
+- включены `MESH_DEBUG`, `MESH_PACKET_LOGGING` и `RADIOLIB_DEBUG_BASIC`.
+
+Подключение приложения к этой прошивке — **по BLE**, как к обычной BLE
+companion. USB Serial при этом можно смотреть в любом терминале (PuTTY,
+Tera Term, minicom, `screen /dev/ttyACM0 115200`, Serial Monitor PlatformIO
+и т.п.), настройки: 115200 бит/с, 8N1, без flow control.
 
 ## Прошивка через веб (ZIP)
 
